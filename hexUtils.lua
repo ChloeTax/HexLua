@@ -5,14 +5,29 @@ return {
     Special = function(self)
         error(table.concat({self.name, " (",self.id, ") should run via a special handler"}),2)
     end,
-    Overloaded = function(self)
-        error(table.concat({self.name, " (",self.id, ") should run via overload"}),2)
+    Overloaded = function(self, castEnv, argCount)
+        if argCount then
+            local args = {}
+            for _ = 1, argCount do
+                table.insert(args, castEnv.stack:pop():display())
+            end
+            error(table.concat({self.name, " (",self.id, ") Cannot run with ", table.concat(args, " ")}),2)
+        else
+            error(table.concat({self.name, " (",self.id, ") Cannot run with the given args"}),2)
+        end
     end,
-    BadArgs = function(self, count)
-        -- error(table.concat({self.name, " (",self.id, ") is unimplemented"}),2)
+    BadArgs = function(self, castEnv, argCount)
+        if argCount then
+            local args = {}
+            for _ = 1, argCount do
+                table.insert(args, castEnv.stack:pop():display())
+            end
+            error(table.concat({self.name, " (",self.id, ") Cannot run with ", table.concat(args, " ")}),2)
+        else
+            error(table.concat({self.name, " (",self.id, ") Cannot run with the given args"}),2)
+        end
     end,
-    drawMedia = function(self, castEnv, amount, simulate, automishap)
-        if automishap == nil then automishap = true end
+    drawMedia = function(self, castEnv, amount, simulate)
         if simulate == nil then simulate = false end
         if amount == nil then error("Drawing nil media") end
         -- platform.something

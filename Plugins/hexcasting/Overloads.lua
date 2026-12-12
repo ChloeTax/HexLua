@@ -41,6 +41,15 @@ table.insert(Overloads.waaw, { --add
         )
     end
 })
+table.insert(Overloads.waaw, { --add
+    {"moreiotas:string", "moreiotas:string"},
+    function(self, castEnv)
+        local str2 = castEnv.stack:pop().string
+        local str1 = castEnv.stack:pop().string
+
+        castEnv.stack:push(Hexcasting.Iotas.moreiotas.string:new(str1..str2))
+end})
+
 
 
 Overloads.wddw = {}
@@ -231,5 +240,35 @@ table.insert(Overloads.wdw, { -- AND
 
 
 
+Overloads.dedqde = {} --Locators
+
+table.insert(Overloads.dedqde, { --Locators
+    {"hexcasting:list", "internal:any"},
+    function(self, castEnv)
+        local search = castEnv.stack:pop()
+
+        local output = -1
+        for k, v in ipairs(castEnv.stack:pop().list) do
+            if v:equals(search) then
+                output = k - 1
+                break
+            end
+        end
+
+        castEnv.stack:push(Hexcasting.Iotas.hexcasting.double:new(output))
+end
+})
+
+table.insert(Overloads.dedqde, { --Locators
+    {"moreiotas:string", "moreiotas:string"},
+    function(self, castEnv)
+        local substring = castEnv.stack:pop().string
+        local search = castEnv.stack:pop().string
+
+        local output = string.find(search,substring)
+
+        castEnv.stack:push(Hexcasting.Iotas.hexcasting.double:new(output-1))
+end
+})
 
 return Overloads

@@ -35,7 +35,7 @@ Actions["awqqqwaq"] = {direction = "SOUTH_WEST", name = "Blink", is_per_world = 
 end}
 Actions["qqqqqea"] = {direction = "NORTH_WEST", name = "Vector Reflection +X", is_per_world = "False", id = "hexcasting:const/vec/px", action = function(self, castEnv) castEnv.stack:push(Hexcasting.Iotas.hexcasting.vec3:new(1,0,0)) end}
 Actions["deeeeeq"] = {direction = "EAST", name = "Assessor's Reflection", is_per_world = "False", id = "hexcasting:writable", action = function(self, castEnv) hexUtils.Unimplemented(self) end}
-Actions["q"] = {direction = "SOUTH_WEST", name = "Minimus Distillation", is_per_world = "False", id = "hexcasting:less", action = function(self, castEnv) hexUtils.Overloaded(self) end}
+Actions["q"] = {direction = "SOUTH_WEST", name = "Minimus Distillation", is_per_world = "False", id = "hexcasting:less", action = function(self, castEnv) hexUtils.Overloaded(self, castEnv, 2) end}
 Actions["weddwaa"] = {direction = "EAST", name = "Architect's Distillation", is_per_world = "False", id = "hexcasting:raycast/axis", action = function(self, castEnv)
     local dir = castEnv.stack:pop()
     local origin = castEnv.stack:pop()
@@ -59,7 +59,13 @@ Actions["dwa"] = {direction = "NORTH_WEST", name = "Exclusion Distillation", is_
     local b = castEnv.stack:pop().bool
     castEnv.stack:push(Hexcasting.Iotas.hexcasting.bool:new(a ~= b))
 end}
-Actions["wqaeaqw"] = {direction = "NORTH_WEST", name = "Surgeon's Exaltation", is_per_world = "False", id = "hexcasting:replace", action = function(self, castEnv) hexUtils.Unimplemented(self) end}
+Actions["wqaeaqw"] = {direction = "NORTH_WEST", name = "Surgeon's Exaltation", is_per_world = "False", id = "hexcasting:replace", action = function(self, castEnv)
+    local iota = castEnv.stack:pop()
+    local index = castEnv.stack:pop()
+    local list = castEnv.stack:pop()
+    list:set(index.number, iota)
+    castEnv.stack:push(list)
+end}
 Actions["adaa"] = {direction = "WEST", name = "Make Note", is_per_world = "False", id = "hexcasting:beep", action = function(self, castEnv) hexUtils.Unimplemented(self) end}
 Actions["qqaawawaeqqdd"] = {direction = "SOUTH_WEST", name = "Black Sun's Zenith", is_per_world = "True", id = "hexcasting:potion/absorption", action = function(self, castEnv) hexUtils.applyEffect(self, castEnv, "absorption") end}
 Actions["aaq"] = {direction = "EAST", name = "Euler's Reflection", is_per_world = "False", id = "hexcasting:const/double/e", action = function(self, castEnv)
@@ -150,15 +156,20 @@ Actions["wqaawdd"] = {direction = "EAST", name = "Archer's Distillation", is_per
 
     castEnv.stack:push(hit)
 end}
-Actions["da"] = {direction = "EAST", name = "Inequality Distillation", is_per_world = "False", id = "hexcasting:not_equals", action = function(self, castEnv) hexUtils.Unimplemented(self) end}
+Actions["da"] = {direction = "EAST", name = "Inequality Distillation", is_per_world = "False", id = "hexcasting:not_equals", action = function(self, castEnv)
+    local output = Hexcasting.Iotas.hexcasting.bool:new(
+        not castEnv.stack:pop():equals(castEnv.stack:pop()
+    ))
+    castEnv.stack:push(output)
+end}
 Actions["qqqqqdaqaawe"] = {direction = "SOUTH_EAST", name = "Entity Purification: Player", is_per_world = "False", id = "hexcasting:get_entity/player", action = function(self, castEnv) hexUtils.Unimplemented(self) end}
 Actions["eeeeeqw"] = {direction = "SOUTH_WEST", name = "Vector Reflection -Y", is_per_world = "False", id = "hexcasting:const/vec/ny", action = function(self, castEnv) castEnv.stack:push(Hexcasting.Iotas.hexcasting.vec3:new(0,-1,0)) end}
 Actions["deaqq"] = {direction = "SOUTH_EAST", name = "Hermes' Gambit", is_per_world = "False", id = "hexcasting:eval", action = function(self, castEnv)
-        castEnv.continuations:push(
-            Hexcasting.Iotas.hexcasting.FrameEvaluate:new(
-                castEnv.stack:pop()
-            )
+    castEnv.continuations:push(
+        Hexcasting.Iotas.hexcasting.FrameEvaluate:new(
+            castEnv.stack:pop()
         )
+    )
 end}
 Actions["qqaed"] = {direction = "SOUTH_EAST", name = "Thanatos' Reflection", is_per_world = "False", id = "hexcasting:thanatos", action = function(self, castEnv) hexUtils.Unimplemented(self) end}
 Actions["awddwqawqwawq"] = {direction = "EAST", name = "Internalize Pigment", is_per_world = "False", id = "hexcasting:colorize", action = function(self, castEnv) hexUtils.Unimplemented(self) end}
@@ -167,11 +178,13 @@ Actions["awq"] = {direction = "NORTH_EAST", name = "Stadiometer's Purification",
     local pos = platform.entity.eye_height(entity)
     castEnv.stack:push(pos)
 end}
-Actions["e"] = {direction = "SOUTH_EAST", name = "Maximus Distillation", is_per_world = "False", id = "hexcasting:greater", action = function(self, castEnv) hexUtils.Overloaded(self) end}
+Actions["e"] = {direction = "SOUTH_EAST", name = "Maximus Distillation", is_per_world = "False", id = "hexcasting:greater", action = function(self, castEnv) hexUtils.Overloaded(self, castEnv, 2) end}
 Actions["aaedd"] = {direction = "EAST", name = "Prospector's Gambit", is_per_world = "False", id = "hexcasting:over", action = function(self, castEnv)
     castEnv.stack:push(castEnv.stack:peek(1):copy())
 end}
-Actions["aqdee"] = {direction = "SOUTH_WEST", name = "Charon's Gambit", is_per_world = "False", id = "hexcasting:halt", action = function(self, castEnv) hexUtils.Unimplemented(self) end}
+Actions["aqdee"] = {direction = "SOUTH_WEST", name = "Charon's Gambit", is_per_world = "False", id = "hexcasting:halt", action = function(self, castEnv)
+    castEnv.continuations:pop()
+end}
 Actions["d"] = {direction = "EAST", name = "Nullary Reflection", is_per_world = "False", id = "hexcasting:const/null", action = function(self, castEnv) castEnv.stack:push(Hexcasting.Iotas.hexcasting.null:new()) end}
 Actions["aqqqqq"] = {direction = "EAST", name = "Scribe's Reflection", is_per_world = "False", id = "hexcasting:read", action = function(self, castEnv) hexUtils.Unimplemented(self) end}
 Actions["qdqawwaww"] = {direction = "EAST", name = "Erase Item", is_per_world = "False", id = "hexcasting:erase", action = function(self, castEnv) hexUtils.Unimplemented(self) end}
@@ -181,14 +194,19 @@ Actions["eeeweeeeede"] = {direction = "EAST", name = "Akasha's Gambit", is_per_w
 Actions["eadeeeeew"] = {direction = "NORTH_EAST", name = "Inverse Tangent Purification", is_per_world = "False", id = "hexcasting:arctan", action = function(self, castEnv) hexUtils.Unimplemented(self) end}
 Actions["qqqqqwaeaeaeaeaea"] = {direction = "NORTH_WEST", name = "Recharge Item", is_per_world = "False", id = "hexcasting:recharge", action = function(self, castEnv) hexUtils.Unimplemented(self) end}
 Actions["waeawae"] = {direction = "EAST", name = "Summon Sentinel", is_per_world = "False", id = "hexcasting:sentinel/create", action = function(self, castEnv) hexUtils.Unimplemented(self) end}
-Actions["edqdewaqa"] = {direction = "SOUTH_WEST", name = "Excisor's Distillation", is_per_world = "False", id = "hexcasting:remove_from", action = function(self, castEnv) hexUtils.Unimplemented(self) end}
+Actions["edqdewaqa"] = {direction = "SOUTH_WEST", name = "Excisor's Distillation", is_per_world = "False", id = "hexcasting:remove_from", action = function(self, castEnv)
+    local index = castEnv.stack:pop()
+    local list = castEnv.stack:pop()
+    list:remove(index.number)
+    castEnv.stack:push(list)
+end}
 Actions["waeawaedwa"] = {direction = "EAST", name = "Wayfind Sentinel", is_per_world = "False", id = "hexcasting:sentinel/wayfind", action = function(self, castEnv) hexUtils.Unimplemented(self) end}
 Actions["deeeee"] = {direction = "EAST", name = "Scribe's Gambit", is_per_world = "False", id = "hexcasting:write", action = function(self, castEnv) hexUtils.Unimplemented(self) end}
 Actions["wwaqqqqqeawqwqwqwqwqwwqqeadaeqqeqqeadaeqq"] = {direction = "EAST", name = "Craft Artifact", is_per_world = "False", id = "hexcasting:craft/artifact", action = function(self, castEnv) hexUtils.Unimplemented(self) end}
 Actions["eeeeede"] = {direction = "SOUTH_WEST", name = "Place Block", is_per_world = "False", id = "hexcasting:place_block", action = function(self, castEnv) hexUtils.Unimplemented(self) end}
 Actions["aqqqqqe"] = {direction = "EAST", name = "Auditor's Reflection", is_per_world = "False", id = "hexcasting:readable", action = function(self, castEnv) hexUtils.Unimplemented(self) end}
 Actions["qqqqqdaqaaww"] = {direction = "SOUTH_EAST", name = "Entity Purification: Item", is_per_world = "False", id = "hexcasting:get_entity/item", action = function(self, castEnv) hexUtils.Unimplemented(self) end}
-Actions["aawawaeqqqqdd"] = {direction = "EAST", name = "Green Sun's Zenith", is_per_world = "True", id = "hexcasting:potion/strength", action = function(self, castEnv) hexUtils.applyEffect(self, castEnv, "strength") end}
+Actions["aawawaeqqqqdd"] = {direction = "EAST", name = "Green Sun's Zenith", is_per_world = "True", id = "hexcasting:potion/strength", action = function(self, castEnv) hexUtils.Unimplemented(self) end}
 Actions["wqaqwawqaqw"] = {direction = "NORTH_EAST", name = "Overgrow", is_per_world = "False", id = "hexcasting:bonemeal", action = function(self, castEnv) hexUtils.Unimplemented(self) end}
 Actions["ddeeeee"] = {direction = "SOUTH_EAST", name = "Inverse Sine Purification", is_per_world = "False", id = "hexcasting:arcsin", action = function(self, castEnv) hexUtils.Unimplemented(self) end}
 Actions["qaawdde"] = {direction = "SOUTH_EAST", name = "Swindler's Gambit", is_per_world = "False", id = "hexcasting:swizzle", action = function(self, castEnv) hexUtils.Unimplemented(self) end}
@@ -242,7 +260,7 @@ Actions["weaqa"] = {direction = "EAST", name = "Scout's Distillation", is_per_wo
 
     castEnv.stack:push(hit)
 end}
-Actions["wdedw"] = {direction = "NORTH_EAST", name = "Division Distillation", is_per_world = "False", id = "hexcasting:div", action = function(self, castEnv) hexUtils.Overloaded(self) end}
+Actions["wdedw"] = {direction = "NORTH_EAST", name = "Division Distillation", is_per_world = "False", id = "hexcasting:div", action = function(self, castEnv) hexUtils.Overloaded(self, castEnv, 2) end}
 Actions["ddwdwwdwwd"] = {direction = "NORTH_EAST", name = "Alter Scale", is_per_world = "False", id = "hexcasting:interop/pehkui/set", action = function(self, castEnv)
     local scale = castEnv.stack:pop()
     local entity = castEnv.stack:pop()
@@ -251,7 +269,20 @@ end}
 Actions["qaeaqwded"] = {direction = "NORTH_WEST", name = "Selection Exaltation", is_per_world = "False", id = "hexcasting:slice", action = function(self, castEnv) hexUtils.Unimplemented(self) end}
 Actions["eeedw"] = {direction = "EAST", name = "Evanition", is_per_world = "False", id = "hexcasting:undo", action = function(self, castEnv) hexUtils.Unimplemented(self) end}
 Actions["qqq"] = {direction = "WEST", name = "Introspection", is_per_world = "False", id = "hexcasting:open_paren", action = function(self, castEnv) hexUtils.Special(self) end}
-Actions["aweaqa"] = {direction = "NORTH_EAST", name = "Uniqueness Purification", is_per_world = "False", id = "hexcasting:unique", action = function(self, castEnv) hexUtils.Unimplemented(self) end}
+Actions["aweaqa"] = {direction = "NORTH_EAST", name = "Uniqueness Purification", is_per_world = "False", id = "hexcasting:unique", action = function(self, castEnv)
+    local input = castEnv.stack:pop() --TODO maybe do a first pass using display() and a hashmap and then only do equals on iotas which have the same looking display?
+    local output = Hexcasting.Iotas.hexcasting.list:new()
+    for index,iota in pairs(input.list) do
+        local dup = false
+        for index1,iota1 in pairs(input.list) do
+            if index > index1 and iota:equals(iota1) then dup = true break end
+        end
+        if not dup then
+            output:append(iota)
+        end
+    end
+    castEnv.stack:push(output)
+end}
 Actions["ddedwdwd"] = {direction = "SOUTH_WEST", name = "Extinguish Area", is_per_world = "False", id = "hexcasting:extinguish", action = function(self, castEnv) hexUtils.Unimplemented(self) end}
 Actions["qwe"] = {direction = "EAST", name = "Ceiling Purification", is_per_world = "False", id = "hexcasting:ceil", action = function(self, castEnv)
     local output = Hexcasting.Iotas.hexcasting.double:new(
@@ -265,11 +296,11 @@ Actions["qqqqqwdeddwe"] = {direction = "SOUTH_EAST", name = "Zone Distillation: 
     local entities = platform.entity.get_entities(center, radius, platform.filters.entity.player)
     castEnv.stack:push(entities)
 end}
-Actions["qq"] = {direction = "SOUTH_WEST", name = "Minimus Distillation II", is_per_world = "False", id = "hexcasting:less_eq", action = function(self, castEnv) hexUtils.Overloaded(self) end}
+Actions["qq"] = {direction = "SOUTH_WEST", name = "Minimus Distillation II", is_per_world = "False", id = "hexcasting:less_eq", action = function(self, castEnv) hexUtils.Overloaded(self, castEnv, 2) end}
 Actions["qqqqqaww"] = {direction = "NORTH_WEST", name = "Axial Purification", is_per_world = "False", id = "hexcasting:coerce_axial", action = function(self, castEnv) hexUtils.Unimplemented(self) end}
 Actions["qeqwqwqwqwqeqaeqeaqeqaeqaqded"] = {direction = "NORTH_EAST", name = "Flay Mind", is_per_world = "True", id = "hexcasting:brainsweep", action = function(self, castEnv) hexUtils.Unimplemented(self) end}
 Actions["qqqaw"] = {direction = "WEST", name = "Consideration", is_per_world = "False", id = "hexcasting:escape", action = function(self, castEnv) hexUtils.Unimplemented(self) end}
-Actions["waaw"] = {direction = "NORTH_EAST", name = "Additive Distillation", is_per_world = "False", id = "hexcasting:add", action = function(self, castEnv) hexUtils.Overloaded(self) end}
+Actions["waaw"] = {direction = "NORTH_EAST", name = "Additive Distillation", is_per_world = "False", id = "hexcasting:add", action = function(self, castEnv) hexUtils.Overloaded(self, castEnv, 2) end}
 Actions["qqqaede"] = {direction = "EAST", name = "Retrograde Purification", is_per_world = "False", id = "hexcasting:reverse", action = function(self, castEnv)
     castEnv.stack:push(castEnv.stack:pop():reverse())
 end}
@@ -285,7 +316,7 @@ end}
 Actions["ddqdd"] = {direction = "NORTH_EAST", name = "Rotation Gambit II", is_per_world = "False", id = "hexcasting:rotate_reverse", action = function(self, castEnv)
     castEnv.stack:push(castEnv.stack:pop(), 2)
 end}
-Actions["waw"] = {direction = "SOUTH_EAST", name = "Disjunction Distillation", is_per_world = "False", id = "hexcasting:or", action = function(self, castEnv) hexUtils.Overloaded(self) end}
+Actions["waw"] = {direction = "SOUTH_EAST", name = "Disjunction Distillation", is_per_world = "False", id = "hexcasting:or", action = function(self, castEnv) hexUtils.Overloaded(self, castEnv, 2) end}
 Actions["eawae"] = {direction = "NORTH_WEST", name = "Circle's Reflection", is_per_world = "False", id = "hexcasting:const/double/tau", action = function(self, castEnv)
     castEnv.stack:push(Hexcasting.Iotas.hexcasting.double:new(math.pi * 2))
 end}
@@ -316,19 +347,7 @@ Actions["eqqwawqaaw"] = {direction = "NORTH_WEST", name = "Huginn's Gambit", is_
 end}
 Actions["qqqqqdaqaawa"] = {direction = "SOUTH_EAST", name = "Entity Purification: Animal", is_per_world = "False", id = "hexcasting:get_entity/animal", action = function(self, castEnv) hexUtils.Unimplemented(self) end}
 Actions["awawaawq"] = {direction = "SOUTH_WEST", name = "Anchorite's Flight", is_per_world = "False", id = "hexcasting:flight/range", action = function(self, castEnv) hexUtils.Unimplemented(self) end}
-Actions["dedqde"] = {direction = "EAST", name = "Locator's Distillation", is_per_world = "False", id = "hexcasting:index_of", action = function(self, castEnv)
-    local search = castEnv.stack:pop()
-
-    local output = -1
-    for k, v in ipairs(castEnv.stack:pop().list) do
-        if v:equals(search) then
-            output = k - 1
-            break
-        end
-    end
-
-    castEnv.stack:push(Hexcasting.Iotas.hexcasting.double:new(output))
-end}
+Actions["dedqde"] = {direction = "EAST", name = "Locator's Distillation", is_per_world = "False", id = "hexcasting:index_of", action = function(self, castEnv) hexUtils.Overloaded(self, castEnv, 2) end}
 Actions["aawaawaa"] = {direction = "EAST", name = "Explosion", is_per_world = "False", id = "hexcasting:explode", action = function(self, castEnv)
     local pow = castEnv.stack:pop()
     local pos = castEnv.stack:pop()
@@ -352,11 +371,11 @@ end}
 Actions["qeewdweddw"] = {direction = "NORTH_EAST", name = "Muninn's Reflection", is_per_world = "False", id = "hexcasting:read/local", action = function(self, castEnv)
     castEnv.stack:push(castEnv.data.hexcasting.ravenmind:copy())
 end}
-Actions["wddw"] = {direction = "NORTH_WEST", name = "Subtractive Distillation", is_per_world = "False", id = "hexcasting:sub", action = function(self, castEnv) hexUtils.Overloaded(self) end}
+Actions["wddw"] = {direction = "NORTH_WEST", name = "Subtractive Distillation", is_per_world = "False", id = "hexcasting:sub", action = function(self, castEnv) hexUtils.Overloaded(self, castEnv, 2) end}
 Actions["qqaeaae"] = {direction = "NORTH_EAST", name = "Vacant Reflection", is_per_world = "False", id = "hexcasting:empty_list", action = function(self, castEnv)
     castEnv.stack:push(Hexcasting.Iotas.hexcasting.list:new())
 end}
-Actions["wdw"] = {direction = "NORTH_EAST", name = "Conjunction Distillation", is_per_world = "False", id = "hexcasting:and", action = function(self, castEnv) hexUtils.Overloaded(self) end}
+Actions["wdw"] = {direction = "NORTH_EAST", name = "Conjunction Distillation", is_per_world = "False", id = "hexcasting:and", action = function(self, castEnv) hexUtils.Overloaded(self, castEnv, 2) end}
 Actions["qqqaawawaeqdd"] = {direction = "WEST", name = "Blue Sun's Zenith", is_per_world = "True", id = "hexcasting:potion/night_vision", action = function(self, castEnv) hexUtils.applyEffect(self, castEnv, "haste") end}
 Actions["eaqwqaewdd"] = {direction = "SOUTH_WEST", name = "Lesser Fold Reflection", is_per_world = "False", id = "hexcasting:circle/bounds/min", action = function(self, castEnv) hexUtils.Unimplemented(self) end}
 Actions["eaqwqae"] = {direction = "SOUTH_WEST", name = "Waystone Reflection", is_per_world = "False", id = "hexcasting:circle/impetus_pos", action = function(self, castEnv) hexUtils.Unimplemented(self) end}
@@ -390,7 +409,7 @@ Actions["dd"] = {direction = "NORTH_EAST", name = "Compass' Purification II", is
     castEnv.stack:push(pos)
 end}
 Actions["aaqwqaa"] = {direction = "SOUTH_WEST", name = "Speaker's Decomposition", is_per_world = "False", id = "hexcasting:deconstruct", action = function(self, castEnv) hexUtils.Unimplemented(self) end}
-Actions["waqaw"] = {direction = "SOUTH_EAST", name = "Multiplicative Distillation", is_per_world = "False", id = "hexcasting:mul", action = function(self, castEnv) hexUtils.Overloaded(self) end}
+Actions["waqaw"] = {direction = "SOUTH_EAST", name = "Multiplicative Distillation", is_per_world = "False", id = "hexcasting:mul", action = function(self, castEnv) hexUtils.Overloaded(self, castEnv, 2) end}
 Actions["wq"] = {direction = "EAST", name = "Pace Purification", is_per_world = "False", id = "hexcasting:get_entity_velocity", action = function(self, castEnv)
     local entity = castEnv.stack:pop()
     local pos = platform.entity.get_velocity(entity)
@@ -422,7 +441,7 @@ Actions["aawawwawwa"] = {direction = "NORTH_WEST", name = "Gulliver's Purificati
     local entity = castEnv.stack:pop()
     castEnv.stack:push(platform.entity.get_scale(entity))
 end}
-Actions["ee"] = {direction = "SOUTH_EAST", name = "Maximus Distillation II", is_per_world = "False", id = "hexcasting:greater_eq", action = function(self, castEnv) hexUtils.Overloaded(self) end}
+Actions["ee"] = {direction = "SOUTH_EAST", name = "Maximus Distillation II", is_per_world = "False", id = "hexcasting:greater_eq", action = function(self, castEnv) hexUtils.Overloaded(self, castEnv, 2) end}
 Actions["eqaqe"] = {direction = "NORTH_WEST", name = "Logarithmic Distillation", is_per_world = "False", id = "hexcasting:logarithm", action = function(self, castEnv)
     local value = castEnv.stack:pop()
     local base = castEnv.stack:pop()
@@ -493,7 +512,7 @@ Actions["qqqqqaqwawaw"] = {direction = "NORTH_WEST", name = "White Sun's Nadir",
 Actions["qwaqde"] = {direction = "NORTH_WEST", name = "Iris' Gambit", is_per_world = "False", id = "hexcasting:eval/cc", action = function(self, castEnv) hexUtils.Unimplemented(self) end}
 Actions["qqqwqqqqqaq"] = {direction = "WEST", name = "Akasha's Distillation", is_per_world = "False", id = "hexcasting:akashic/read", action = function(self, castEnv) hexUtils.Unimplemented(self) end}
 Actions["wwaqqqqqeaqeaeqqqeaeq"] = {direction = "EAST", name = "Craft Trinket", is_per_world = "False", id = "hexcasting:craft/trinket", action = function(self, castEnv) hexUtils.Unimplemented(self) end}
-Actions["addwaad"] = {direction = "NORTH_EAST", name = "Modulus Distillation", is_per_world = "False", id = "hexcasting:modulo", action = function(self, castEnv) hexUtils.Overloaded(self) end}
+Actions["addwaad"] = {direction = "NORTH_EAST", name = "Modulus Distillation", is_per_world = "False", id = "hexcasting:modulo", action = function(self, castEnv) hexUtils.Overloaded(self, castEnv, 2) end}
 Actions["qqqqqwdeddww"] = {direction = "SOUTH_EAST", name = "Zone Distillation: Item", is_per_world = "False", id = "hexcasting:zone_entity/item", action = function(self, castEnv)
     local radius = castEnv.stack:pop()
     local center = castEnv.stack:pop()

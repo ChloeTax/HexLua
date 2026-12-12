@@ -174,7 +174,7 @@ Iotas.pattern = {
                 found = true
                 local stack = castEnv.stack.list
                 for i, iota in pairs({table.unpack(stack, #stack - #overload[1] + 1, #stack)}) do
-                    if iota.Type ~= overload[1][i] then found = false end
+                    if overload[1][i] ~= "internal:any" and iota.Type ~= overload[1][i] then found = false end
                 end
                 if found then overload[2](self, castEnv) break end
             end
@@ -202,6 +202,11 @@ Iotas.pattern = {
     end,
     serialize = function(self) error("Unimplemented") end,
     deserialize = function(self, data) error("Unimplemented") end,
+    equals = function(self,other)
+        if self.Type ~= other.Type then return false
+        elseif self.Angles == other.Angles and self.Direction == other.Direction then return true
+        else return false end
+    end,
 }
 
 Iotas.list = {
@@ -213,6 +218,12 @@ Iotas.list = {
         }
         self.__index = self
         return setmetatable(data,self)
+    end,
+    set = function(self, index, iota)
+        self.list[index+1] = iota
+    end,
+    remove = function(self, index)
+        table.remove(self.list, index + 1)
     end,
     append = function(self, iota)
         table.insert(self.list, iota)
@@ -262,11 +273,16 @@ Iotas.FrameEvaluate = {
         return setmetatable(data,self)
     end,
     eval = function(self, castEnv)
-        local iota = table.remove(self.Hex.list, 1)
-        if iota then
-            iota:eval(castEnv)
+        if self.Hex.Type == "hexcasting:list" then
+            local iota = table.remove(self.Hex.list, 1)
+            if iota then
+                iota:eval(castEnv)
+            else
+                castEnv.continuations:pop()
+            end
         else
             castEnv.continuations:pop()
+            self.Hex:eval(castEnv)
         end
     end,
     copy = function(self)
