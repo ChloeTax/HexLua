@@ -17,10 +17,10 @@ local function roundNumberString(number)
     return table.concat({leading,".",trailing})
 end
 
--- table.insert(SpecialHandlers,{999,function(startDir, anglesigs, castEnv) --debug
+-- table.insert(SpecialHandlers,{999,function(iota, castEnv) --debug
 --     if castEnv then
 --         print("___")
---         print("pattern:", Hexcasting.Iotas.hexcasting.pattern:new(startDir, anglesigs):display())
+--         print("iota:", iota:display())
 --         print("introDepth:", castEnv.data.hexcasting.introDepth.number)
 --         print("stack:", castEnv.stack:display())
 --         print("introIotas:", castEnv.data.hexcasting.introIotas:display())
@@ -30,7 +30,7 @@ end
 -- end})
 
 
-table.insert(SpecialHandlers,{1000,function(startDir, anglesigs, castEnv) --setup
+table.insert(SpecialHandlers,{1000,function(_, castEnv) --setup
     if castEnv and not castEnv.data.hexcasting then
         castEnv.data.hexcasting = {
             introDepth = Hexcasting.Iotas.hexcasting.double:new(0),
@@ -42,7 +42,7 @@ table.insert(SpecialHandlers,{1000,function(startDir, anglesigs, castEnv) --setu
 end})
 
 
-table.insert(SpecialHandlers,{500,function(startDir, anglesigs, castEnv) -- add considered iota
+table.insert(SpecialHandlers,{500,function(iota, castEnv) -- add considered iota
     if castEnv then
         if castEnv.data.hexcasting.considering.bool then
             local pattern = {}
@@ -50,9 +50,9 @@ table.insert(SpecialHandlers,{500,function(startDir, anglesigs, castEnv) -- add 
                 castEnv.data.hexcasting.considering = Hexcasting.Iotas.hexcasting.bool:new(false)
 
                 if castEnv.data.hexcasting.introDepth.number == 0 then
-                    castEnv.stack:push(Hexcasting.Iotas.hexcasting.pattern:new(startDir, anglesigs))
+                    castEnv.stack:push(iota)
                 else
-                    castEnv.data.hexcasting.introIotas:append(Hexcasting.Iotas.hexcasting.pattern:new(startDir, anglesigs))
+                    castEnv.data.hexcasting.introIotas:append(iota)
                 end
             end
             return pattern
@@ -60,8 +60,8 @@ table.insert(SpecialHandlers,{500,function(startDir, anglesigs, castEnv) -- add 
     end
 end})
 
-table.insert(SpecialHandlers,{400,function(startDir, anglesigs, castEnv) --Consideration
-    if anglesigs == "qqqaw" then
+table.insert(SpecialHandlers,{400,function(iota, castEnv) --Consideration
+    if iota.Type == "hexcasting:pattern" and iota.Angles == "qqqaw" then
         local pattern = {}
         pattern.action = function(self, castEnv)
             castEnv.data.hexcasting.considering = Hexcasting.Iotas.hexcasting.bool:new(true)
@@ -74,14 +74,14 @@ end})
 
 
 
-table.insert(SpecialHandlers,{300,function(startDir, anglesigs, castEnv) --intro
-    if anglesigs == "qqq" then
+table.insert(SpecialHandlers,{300,function(iota, castEnv) --intro
+    if iota.Type == "hexcasting:pattern" and iota.Angles == "qqq" then
         local pattern = {}
         pattern.action = function(self, castEnv)
             if castEnv.data.hexcasting.introDepth.number == 0 then
                 castEnv.data.hexcasting.introIotas = Hexcasting.Iotas.hexcasting.list:new()
             else
-                castEnv.data.hexcasting.introIotas:append(Hexcasting.Iotas.hexcasting.pattern:new(startDir, anglesigs))
+                castEnv.data.hexcasting.introIotas:append(iota)
             end
             castEnv.data.hexcasting.introDepth.number = castEnv.data.hexcasting.introDepth.number + 1
         end
@@ -90,8 +90,8 @@ table.insert(SpecialHandlers,{300,function(startDir, anglesigs, castEnv) --intro
     end
 end})
 
-table.insert(SpecialHandlers,{300,function(startDir, anglesigs, castEnv) --retro
-    if anglesigs == "eee" then
+table.insert(SpecialHandlers,{300,function(iota, castEnv) --retro
+    if iota.Type == "hexcasting:pattern" and iota.Angles == "eee" then
         local pattern = {}
         pattern.action = function(self, castEnv)
             castEnv.data.hexcasting.introDepth.number = castEnv.data.hexcasting.introDepth.number - 1
@@ -99,7 +99,7 @@ table.insert(SpecialHandlers,{300,function(startDir, anglesigs, castEnv) --retro
                 castEnv.stack:push(castEnv.data.hexcasting.introIotas)
                 castEnv.data.hexcasting.introIotas = Hexcasting.Iotas.hexcasting.list:new()
             else
-                castEnv.data.hexcasting.introIotas:append(Hexcasting.Iotas.hexcasting.pattern:new(startDir, anglesigs))
+                castEnv.data.hexcasting.introIotas:append(iota)
             end
         end
         pattern.name = "Retrospection"
@@ -108,12 +108,12 @@ table.insert(SpecialHandlers,{300,function(startDir, anglesigs, castEnv) --retro
 end})
 
 
-table.insert(SpecialHandlers,{200,function(startDir, anglesigs, castEnv) --append iota to list
+table.insert(SpecialHandlers,{200,function(iota, castEnv) --append iota to list
     if castEnv then
         if castEnv.data.hexcasting.introDepth.number > 0 then
             local pattern = {}
             pattern.action = function(self, castEnv)
-                castEnv.data.hexcasting.introIotas:append(Hexcasting.Iotas.hexcasting.pattern:new(startDir, anglesigs))
+                castEnv.data.hexcasting.introIotas:append(iota)
             end
             return pattern
         end
@@ -122,12 +122,14 @@ end})
 
 
 ---comment returns the number for a number literal
----@param startDir string
----@param anglesigs string
+---@param iota table
 ---@diagnostic disable-next-line: undefined-doc-name
 ---@param castEnv castEnv
 ---@return table | nil
-table.insert(SpecialHandlers,{100,function(startDir, anglesigs, castEnv)
+table.insert(SpecialHandlers,{100,function(iota, castEnv)
+    if iota.Type ~= "hexcasting:pattern" then return end
+    local anglesigs = iota.Angles
+    local startDir = iota.Direction
 
     if startsWith(anglesigs,"aqaa") or startsWith(anglesigs,"dedd") then
 
@@ -159,8 +161,8 @@ table.insert(SpecialHandlers,{100,function(startDir, anglesigs, castEnv)
     return nil
 end})
 
-table.insert(SpecialHandlers,{100,function(startDir, anglesigs, castEnv) --Bookkeeper
-    if anglesigs == "a" then
+table.insert(SpecialHandlers,{100,function(iota, castEnv) --Bookkeeper
+    if iota.Type == "hexcasting:pattern" and iota.Angles == "a" then
         local pattern = {}
         pattern.action = function(self, castEnv)
             castEnv.stack:pop()

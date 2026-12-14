@@ -165,11 +165,7 @@ Iotas.pattern = {
     eval = function(self, castEnv)
         local found = false
 
-        local specialHandler = Hexcasting.SpecialHandlers(self.Direction, self.Angles, castEnv)
-        if specialHandler then
-            specialHandler:action(castEnv)
-            found = true
-        elseif Hexcasting.Overloads[self.Angles] then
+        if Hexcasting.Overloads[self.Angles] then
             for _, overload in pairs(Hexcasting.Overloads[self.Angles]) do
                 found = true
                 local stack = castEnv.stack.list
@@ -191,7 +187,7 @@ Iotas.pattern = {
         return Hexcasting.Iotas.hexcasting.pattern:new(self.Direction, self.Angles)
     end,
     display = function(self)
-        local specialHandler = Hexcasting.SpecialHandlers(self.Direction, self.Angles, castEnv)
+        local specialHandler = Hexcasting.SpecialHandlers(self, castEnv)
         if specialHandler then
             return specialHandler.name
         elseif Hexcasting.Actions[self.Angles] then
@@ -273,17 +269,26 @@ Iotas.FrameEvaluate = {
         return setmetatable(data,self)
     end,
     eval = function(self, castEnv)
+        local iota
+
         if self.Hex.Type == "hexcasting:list" then
-            local iota = table.remove(self.Hex.list, 1)
-            if iota then
-                iota:eval(castEnv)
-            else
+            iota = table.remove(self.Hex.list, 1)
+            if not iota then
                 castEnv.continuations:pop()
+                return
             end
         else
             castEnv.continuations:pop()
-            self.Hex:eval(castEnv)
+            iota = self.Hex
         end
+
+        local specialHandler = Hexcasting.SpecialHandlers(iota, castEnv)
+        if specialHandler then
+            specialHandler:action(castEnv)
+            return
+        end
+
+        iota:eval(castEnv)
     end,
     copy = function(self)
         error("Unimplemented")

@@ -11,9 +11,9 @@ end
 
 table.sort(SpecialHandlers, function(a, b) return a[1] > b[1] end)
 
-return function(Direction, Angles, castEnv)
+return function(iota, castEnv)
     for _,handler in ipairs(SpecialHandlers) do
-        local action = handler[2](Direction,Angles,castEnv)
+        local action = handler[2](iota,castEnv)
         if action then return action end
     end
     return nil
